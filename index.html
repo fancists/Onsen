@@ -80,7 +80,7 @@ let st={n:[],s:[],b:[],sel:null};
 let went=new Set();try{went=new Set(JSON.parse(localStorage.getItem('onsen-visited'))||[])}catch{}
 function chips(box,map,key){for(const[k,v]of Object.entries(map)){const b=el('button',v+' ('+D.filter(d=>d[key].includes(k)).length+')');b.dataset.k=k;b.dataset.g=key;
 b.onclick=()=>{st[key]=st[key].includes(k)?st[key].filter(x=>x!==k):[...st[key],k];draw()};$(box).append(b)}}
-function pick(i){st.sel=i;draw();document.querySelector('li.sel')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function pick(i){st.sel=st.sel===i?null:i;draw();document.querySelector('li.sel')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function draw(){
  document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.g].includes(b.dataset.k)));
  const f=D.map((d,i)=>[d,i]).filter(([d])=>['n','s','b'].every(g=>!st[g].length||st[g][st.all?'every':'some'](k=>d[g].includes(k)))&&!(st.hide&&went.has(d.ja)));
@@ -105,6 +105,7 @@ function draw(){
 }
 function view(v){for(const k of['list','filter'])document.body.classList.toggle(k,v===k);for(const k of['map','list','filter'])$('t'+k).setAttribute('aria-pressed',v===k);scrollTo(0,0)}
 for(const k of['map','list','filter'])$('t'+k).onclick=()=>view(k);$('done').onclick=()=>view('list');
+document.querySelector('.wrap svg').onclick=e=>{if(e.target.tagName!=='circle'&&st.sel!==null){st.sel=null;draw()}};
 chips('fn',N,'n');chips('fs',S,'s');chips('fb',{B:'ด่าง (pH 8.5+)'},'b');$('all').onclick=()=>{st.all=!st.all;draw()};$('hide').onclick=()=>{st.hide=!st.hide;draw()};$('clear').onclick=()=>{st={n:[],s:[],b:[],sel:null,all:st.all};draw()};
 function start(d){if(d&&d.n)st={b:[],...d};draw()}
 window.claude?.hot?.snapshot(()=>st);window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
