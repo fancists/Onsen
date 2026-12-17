@@ -43,9 +43,13 @@ button{-webkit-tap-highlight-color:transparent}button:active,.went:active,li a:a
 li{display:flex;flex-wrap:wrap;column-gap:8px}li strong,li small{flex:0 0 100%}li strong{font-size:1rem}
 li a,.went{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;margin:10px 0 0;padding:0 8px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600}
 .went:has(input:checked){border-color:var(--acc);color:var(--acc)}
+body:not(.list):not(.filter) #filters{display:block}
+body:not(.list):not(.filter) #fbox{display:flex;gap:8px;overflow-x:auto;margin:6px -16px 0;padding:2px 16px;scrollbar-width:none}
+body:not(.list):not(.filter) #fbox .g{display:contents}body:not(.list):not(.filter) #fbox b{display:none}body:not(.list):not(.filter) #fbox button{flex:none;margin:0}
+li.sel{scroll-margin-bottom:80px}
 body.filter{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.filter #count{display:none}
 body.filter #done{display:block;position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;min-height:48px;background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
-svg{max-height:max(260px,calc(100dvh - 340px))}summary{display:none}#count{margin:4px 0 0}#filters,body.filter .wrap,body.filter main>p{display:none}body.filter #filters{display:block}
+svg{max-height:max(220px,calc(100dvh - 392px))}summary{display:none}#count{margin:4px 0 0}#filters,body.filter .wrap,body.filter main>p{display:none}body.filter #filters{display:block}
 body:not(.list) #list li:not(.sel),body:not(.list) main>p,body.list .wrap svg{display:none}
 body:not(.list) #list:not(:has(li.sel))::after{content:'แตะหมุดบนแผนที่เพื่อดูรายละเอียด';display:block;text-align:center;color:var(--mut);font-size:.88rem;padding:8px}
 }
@@ -53,10 +57,12 @@ body:not(.list) #list:not(:has(li.sel))::after{content:'แตะหมุดบ
 <h1>ออนเซ็นญี่ปุ่น 50 อันดับแรก<span class="more"> (51 แห่ง) + บนเขา 5 แห่ง</span></h1>
 <div class="sub more">温泉100選 ครั้งที่ 40 · แตะจุดบนแผนที่หรือชื่อในรายการเพื่อไฮไลต์</div>
 <details id="filters" open><summary>ตัวกรอง</summary>
+<div id="fbox">
 <div class="g" id="fn"><b>ธรรมชาติรอบข้าง</b></div>
 <div class="g" id="fs"><b>ประเภทน้ำแร่</b></div>
 <div class="g" id="fb"><b>ความเป็นด่าง (เช็กแล้วบางแห่ง)</b></div>
 <div class="g"><button id="all" aria-pressed="false">ต้องตรงทุกปุ่มที่เลือก</button><button id="hide" aria-pressed="false">ซ่อนที่ไปแล้ว</button><button id="clear">ล้างตัวกรอง</button></div>
+</div>
 </details>
 <div id="count" class="sub" role="status"></div>
 <button id="done">ดูผล</button>
@@ -79,7 +85,8 @@ function draw(){
  document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.g].includes(b.dataset.k)));
  const f=D.map((d,i)=>[d,i]).filter(([d])=>['n','s','b'].every(g=>!st[g].length||st[g][st.all?'every':'some'](k=>d[g].includes(k)))&&!(st.hide&&went.has(d.ja)));
  $('all').setAttribute('aria-pressed',!!st.all);$('hide').setAttribute('aria-pressed',!!st.hide);
- $('count').textContent='แสดง '+f.length+' แห่ง';$('tlist').lastChild.textContent='รายการ ('+f.length+')';$('done').textContent='ดู '+f.length+' แห่ง';
+ const names=[...st.n.map(k=>N[k]),...st.s.map(k=>S[k]),...st.b.map(()=>'น้ำด่าง'),...(st.hide?['ซ่อนที่ไปแล้ว']:[])];
+ $('count').textContent='แสดง '+f.length+' แห่ง'+(names.length?' · กรอง: '+names.join(', ')+(st.all&&names.length>1?' (ต้องตรงทุกข้อ)':''):'');$('tlist').lastChild.textContent='รายการ ('+f.length+')';$('done').textContent='ดู '+f.length+' แห่ง';
  const on=st.n.length+st.s.length+st.b.length+(st.hide?1:0);$('filters').firstElementChild.textContent=$('tfilter').lastChild.textContent='ตัวกรอง'+(on?' ('+on+')':'');
  const focused=document.activeElement?.closest('li')===document.activeElement?document.activeElement.dataset.i:null;
  $('list').replaceChildren(...f.map(([d,i])=>{const li=el('li');li.className=i===st.sel?'sel':'';
