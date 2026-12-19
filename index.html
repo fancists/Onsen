@@ -24,7 +24,7 @@ h1{line-height:1.35}.sub,li small{color:var(--mut)}a{color:var(--acc)}
 button{background:var(--card);border-color:var(--line);min-height:36px;padding:4px 14px;touch-action:manipulation}
 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-svg{background:var(--sea);border-radius:14px}path{fill:var(--land);stroke:var(--coast)}circle.sel{fill:var(--fg)}
+svg{background:var(--sea);border-radius:14px}path{fill:var(--land);stroke:var(--coast)}circle.w{fill:#2e8b57;r:7.5px}circle.sel{fill:var(--fg)}
 li{background:var(--card);border-color:var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}li.sel{border-color:var(--acc)}
 li a{display:inline-block;padding:8px 0 0}
 button{min-height:44px}.g{gap:8px}li small{font-size:.82rem}li a{padding:14px 0 9px;min-width:44px}li:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -53,6 +53,7 @@ svg{max-height:max(220px,calc(100dvh - 392px))}summary{display:none}#count{margi
 body:not(.list) #list li:not(.sel),body:not(.list) main>p,body.list .wrap svg{display:none}
 body:not(.list) #list:not(:has(li.sel))::after{content:'แตะหมุดบนแผนที่เพื่อดูรายละเอียด';display:block;text-align:center;color:var(--mut);font-size:.88rem;padding:8px}
 }
+li.done{border-left:5px solid #2e8b57}.went:has(input:checked){border-color:#2e8b57!important;color:#2e8b57!important}.went input{accent-color:#2e8b57}
 </style></head><body><main>
 <h1>ออนเซ็นญี่ปุ่น 50 อันดับแรก<span class="more"> (51 แห่ง) + บนเขา 5 แห่ง</span></h1>
 <div class="sub more">温泉100選 ครั้งที่ 40 · แตะจุดบนแผนที่หรือชื่อในรายการเพื่อไฮไลต์</div>
@@ -93,14 +94,14 @@ function draw(){
   li.append(el('strong',(d.r?d.r+'. ':'นอก 50 · ')+d.th+' · '+d.p),el('small',d.ja+' '+d.en),el('small',d.n.map(k=>N[k]).join(' · ')+' | '+d.s.map(k=>S[k]).join(', ')));
   if(d.b.length)li.append(el('small','น้ำด่าง'+(d.ph?' · '+d.ph:'')));
   const a=el('a','เปิดใน Google Maps');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.ja);a.target='_blank';a.rel='noopener';li.append(a);
-  const w=el('label'),x=el('input');w.className='went';x.type='checkbox';x.checked=went.has(d.ja);w.append(x,'ไปแล้ว');li.append(w);
-  x.onchange=()=>{x.checked?went.add(d.ja):went.delete(d.ja);try{localStorage.setItem('onsen-visited',JSON.stringify([...went]))}catch{}if(st.hide)draw()};
+  const w=el('label'),x=el('input');w.className='went';x.type='checkbox';x.checked=went.has(d.ja);w.append(x,'ไปแล้ว');li.append(w);li.classList.toggle('done',x.checked);
+  x.onchange=()=>{x.checked?went.add(d.ja):went.delete(d.ja);try{localStorage.setItem('onsen-visited',JSON.stringify([...went]))}catch{}li.classList.toggle('done',x.checked);draw()};
   li.tabIndex=0;li.dataset.i=i;if(i===st.sel)li.setAttribute('aria-current','true');
   li.onkeydown=e=>{if(e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();st.sel=i;draw()}};
   li.onclick=e=>{if(!e.target.closest('a,label')){st.sel=i;draw()}};return li}));
  if(focused!=null)$('list').querySelector(`li[data-i="${focused}"]`)?.focus({preventScroll:true});
  $('pins').replaceChildren(...f.sort((a,b)=>(a[1]===st.sel)-(b[1]===st.sel)).map(([d,i])=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  c.setAttribute('cx',d.x);c.setAttribute('cy',d.y);c.setAttribute('r',6);if(!d.r)c.classList.add('x');if(i===st.sel)c.classList.add('sel');
+  c.setAttribute('cx',d.x);c.setAttribute('cy',d.y);c.setAttribute('r',6);if(!d.r)c.classList.add('x');if(went.has(d.ja))c.classList.add('w');if(i===st.sel)c.classList.add('sel');
   const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=(d.r?d.r+'. ':'นอก 50 · ')+d.th;c.append(t);c.onclick=()=>pick(i);return c}));
 }
 function view(v){for(const k of['list','filter'])document.body.classList.toggle(k,v===k);for(const k of['map','list','filter'])$('t'+k).setAttribute('aria-pressed',v===k);scrollTo(0,0)}
